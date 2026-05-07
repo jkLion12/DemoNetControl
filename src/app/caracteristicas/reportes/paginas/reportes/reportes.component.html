@@ -1,0 +1,157 @@
+<div class="space-y-6">
+  <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-5 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70 md:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Analitica operativa</p>
+        <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Centro de reportes</h3>
+        <p class="mt-2 text-sm leading-6 text-slate-500">Consolida producción técnica, atención de incidencias e ingresos operativos en una sola vista.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm text-[#003B5C] shadow-sm">
+          <input type="checkbox" [ngModel]="mostrarInstaladas()" (ngModelChange)="mostrarInstaladas.set($event); filtrosVersion.update((valor) => valor + 1)" class="h-4 w-4 rounded border-slate-300" />
+          Ver instalados
+        </label>
+        <label class="flex items-center gap-2 rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm text-[#003B5C] shadow-sm">
+          <input type="checkbox" [ngModel]="mostrarResueltas()" (ngModelChange)="mostrarResueltas.set($event); filtrosVersion.update((valor) => valor + 1)" class="h-4 w-4 rounded border-slate-300" />
+          Ver resueltas
+        </label>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="abrirFiltro()">Filtros</button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="resumenAbierto.update((valor) => !valor)">{{ resumenAbierto() ? 'Ocultar resumen' : 'Ver resumen' }}</button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="exportarResumenPdf()">Exportar PDF</button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="exportarResumenExcel()">Exportar Excel</button>
+      </div>
+    </div>
+  </section>
+
+  @if (resumenAbierto()) {
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <app-tarjeta-kpi titulo="Instalaciones filtradas" [valor]="'' + resumenFiltrado().instalaciones" descripcion="Produccion visible con filtros activos" tendencia="operacion" icono="instalaciones" />
+      <app-tarjeta-kpi titulo="Pendientes" [valor]="'' + resumenFiltrado().pendientes" descripcion="Instalaciones aun por ejecutar" tendencia="agenda" icono="reloj" claseEstado="bg-amber-100 text-amber-800" claseIcono="bg-amber-50 text-amber-700" />
+      <app-tarjeta-kpi titulo="Canceladas" [valor]="'' + resumenFiltrado().canceladas" descripcion="Ordenes que salieron del flujo" tendencia="riesgo" icono="cerrar" claseEstado="bg-rose-100 text-rose-700" claseIcono="bg-rose-50 text-rose-700" />
+      <app-tarjeta-kpi titulo="Averias / incidencias" [valor]="'' + resumenFiltrado().incidencias" descripcion="Casos de soporte en el rango actual" tendencia="soporte" icono="incidencias" />
+      <app-tarjeta-kpi titulo="Tomadas" [valor]="'' + resumenFiltrado().tomadas" descripcion="Incidencias ya asumidas por tecnico" tendencia="seguimiento" icono="usuario" />
+      <app-tarjeta-kpi titulo="Resueltas" [valor]="'' + resumenFiltrado().resueltas" descripcion="Incidencias cerradas en el periodo" tendencia="cierre" icono="check" claseEstado="bg-emerald-100 text-emerald-700" claseIcono="bg-emerald-50 text-emerald-700" />
+      <app-tarjeta-kpi titulo="Ingresos filtrados" [valor]="(resumenFiltrado().ingresos | currency: 'PEN':'symbol':'1.0-0') || 'S/ 0'" descripcion="Valor de instalaciones instaladas" tendencia="caja" icono="moneda" />
+    </section>
+  }
+
+  <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+    <h3 class="text-xl font-semibold text-slate-900">Rendimiento por tecnico</h3>
+    <div class="mt-6 space-y-4">
+      @for (item of resumen()?.rendimientoTecnicos ?? []; track item.tecnico) {
+        <div class="flex items-center justify-between rounded-2xl border border-[#E8F3F8] bg-[#F8FCFE] px-4 py-3">
+          <span class="font-medium text-slate-900">{{ item.tecnico }}</span>
+          <span class="text-sm text-slate-600">{{ item.completadas }} / {{ item.instalaciones }} instalaciones</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="grid gap-6 xl:grid-cols-2">
+    <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+      <h3 class="text-lg font-semibold text-slate-900">Indicadores de instalaciones</h3>
+      <div class="mt-4 space-y-3">
+        @for (item of instalacionesPorPeriodo(); track item.etiqueta) {
+          <div class="rounded-2xl border border-[#E8F3F8] bg-[#F8FCFE] px-4 py-3 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium text-slate-900">{{ item.etiqueta }}</span>
+              <span class="text-slate-500">{{ item.total }} ordenes</span>
+            </div>
+            <p class="mt-2 text-slate-600">Instaladas: {{ item.instaladas }} | Pendientes: {{ item.pendientes }} | Canceladas: {{ item.canceladas }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+      <h3 class="text-lg font-semibold text-slate-900">Indicadores de incidencias</h3>
+      <div class="mt-4 space-y-3">
+        @for (item of incidenciasPorPeriodo(); track item.etiqueta) {
+          <div class="rounded-2xl border border-[#E8F3F8] bg-[#F8FCFE] px-4 py-3 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium text-slate-900">{{ item.etiqueta }}</span>
+              <span class="text-slate-500">{{ item.total }} casos</span>
+            </div>
+            <p class="mt-2 text-slate-600">Tomadas: {{ item.tomadas }} | Resueltas: {{ item.resueltas }}</p>
+          </div>
+        }
+      </div>
+    </section>
+  </section>
+
+  <section class="grid gap-6 xl:grid-cols-2">
+    <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+      <h3 class="text-lg font-semibold text-slate-900">Instalaciones filtradas</h3>
+      <div class="mt-4 space-y-3">
+        @for (item of instalacionesFiltradas(); track item.id) {
+          <div class="rounded-2xl border border-[#E8F3F8] bg-[#F8FCFE] px-4 py-3 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium text-slate-900">{{ item.cliente.nombres }} {{ item.cliente.apellidos }}</span>
+              <span class="text-slate-500">{{ item.estado }}</span>
+            </div>
+            <p class="mt-1 text-slate-600">{{ item.planNombre || item.tipoServicio }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ item.cliente.telefono || 'Sin telefono' }} | {{ item.cliente.direccion || 'Sin direccion' }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+      <h3 class="text-lg font-semibold text-slate-900">Incidencias filtradas</h3>
+      <div class="mt-4 space-y-3">
+        @for (item of incidenciasFiltradas(); track item.id) {
+          <div class="rounded-2xl border border-[#E8F3F8] bg-[#F8FCFE] px-4 py-3 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium text-slate-900">{{ item.tipo }}</span>
+              <span class="text-slate-500">{{ item.estado }}</span>
+            </div>
+            <p class="mt-1 text-slate-600">{{ item.cliente.nombres }} {{ item.cliente.apellidos }}</p>
+            <p class="mt-1 text-xs text-slate-500">Tomado por: {{ item.tecnico ? item.tecnico.nombres + ' ' + item.tecnico.apellidos : 'Aun sin tecnico' }}</p>
+            <p class="mt-1 text-xs text-slate-500">Fecha de toma: {{ item.fechaToma ? (item.fechaToma | date: 'dd/MM/yyyy HH:mm') : 'Aun no tomada' }}</p>
+          </div>
+        }
+      </div>
+    </section>
+  </section>
+</div>
+
+@if (filtroModalAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Busqueda avanzada</p>
+          <h4 class="mt-1 text-2xl font-semibold text-slate-900">Filtros de reportes</h4>
+        </div>
+        <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cerrarFiltro()">
+          <app-icono-svg nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
+      <form class="space-y-4" [formGroup]="formularioFiltro">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-700">Periodo</span>
+          <select formControlName="periodo" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+            <option value="SEMANA">Semana</option>
+            <option value="MES">Mes</option>
+            <option value="ANIO">Año</option>
+            <option value="RANGO">Rango personalizado</option>
+          </select>
+        </label>
+        <div class="grid gap-4 md:grid-cols-2">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Fecha desde</span>
+            <input type="date" formControlName="fechaDesde" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Fecha hasta</span>
+            <input type="date" formControlName="fechaHasta" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+          </label>
+        </div>
+        <div class="flex justify-end gap-3">
+          <button type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700" (click)="limpiarFiltro()">Limpiar</button>
+          <button type="button" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white" (click)="cerrarFiltro()">Aplicar filtros</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

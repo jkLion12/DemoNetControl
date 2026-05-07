@@ -1,0 +1,43 @@
+<div class="relative">
+  <div
+    class="flex min-h-[52px] items-center gap-3 rounded-2xl border border-slate-300 bg-white px-4 py-3 shadow-sm transition focus-within:border-[#005F8D] focus-within:ring-4 focus-within:ring-[#E1F5FE]"
+    [class.opacity-60]="deshabilitado"
+  >
+    <span class="text-[#005F8D]">
+      <app-icono-svg nombre="buscar" [tamano]="16" />
+    </span>
+    <input
+      type="text"
+      class="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+      [placeholder]="placeholder"
+      [disabled]="deshabilitado"
+      [ngModel]="termino"
+      (focus)="abrir()"
+      (ngModelChange)="actualizarTermino($event)"
+    />
+    @if (valor && !deshabilitado) {
+      <button type="button" class="rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" (click)="limpiar()">
+        <app-icono-svg nombre="cerrar" [tamano]="14" />
+      </button>
+    }
+  </div>
+
+  @if (abierto) {
+    <div class="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_40px_rgba(15,23,42,0.14)]">
+      @if (opcionesFiltradas.length) {
+        <div class="max-h-72 overflow-y-auto py-2">
+          @for (opcion of opcionesFiltradas; track opcion.id) {
+            <button type="button" class="flex w-full flex-col items-start gap-1 px-4 py-3 text-left transition hover:bg-[#F4FAFD]" (click)="seleccionar(opcion)">
+              <span class="text-sm font-medium text-slate-800">{{ opcion.etiqueta }}</span>
+              @if (opcion.descripcion) {
+                <span class="text-xs text-slate-500">{{ opcion.descripcion }}</span>
+              }
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="px-4 py-4 text-sm text-slate-500">{{ etiquetaVacia }}</div>
+      }
+    </div>
+  }
+</div>

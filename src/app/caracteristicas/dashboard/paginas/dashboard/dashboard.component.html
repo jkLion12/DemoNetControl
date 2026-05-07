@@ -1,0 +1,207 @@
+<div class="space-y-6">
+  <section class="overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-[#003B5C] via-[#005F8D] to-[#022E45] p-6 text-white shadow-[0_28px_70px_rgba(0,59,92,0.24)] lg:p-8">
+    <div class="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-[#E1F5FE]">
+          <app-icono-svg nombre="actividad" [tamano]="14" />
+          Pulso operativo
+        </div>
+        <h3 class="mt-4 max-w-2xl text-3xl font-semibold tracking-tight text-white md:text-4xl">Un tablero más limpio para supervisar clientes, cuadrillas e incidencias sin perder contexto.</h3>
+        <p class="mt-4 max-w-2xl text-sm leading-7 text-[#D2ECF8] md:text-base">La operación queda resumida en métricas accionables: cobertura georreferenciada, carga de instalaciones y capacidad de respuesta del soporte.</p>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-3">
+          @for (item of resumenOperativo(); track item.titulo) {
+            <article class="rounded-[1.4rem] border border-white/10 bg-white/10 p-4 backdrop-blur">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B8E4F8]">{{ item.titulo }}</p>
+                  <p class="mt-3 text-2xl font-semibold text-white">{{ item.valor }}</p>
+                </div>
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/14 text-[#E1F5FE]">
+                  <app-icono-svg [nombre]="item.icono" [tamano]="18" />
+                </div>
+              </div>
+              <p class="mt-3 text-sm leading-6 text-[#D2ECF8]">{{ item.subtitulo }}</p>
+            </article>
+          }
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+        <div class="rounded-[1.6rem] border border-white/10 bg-white/10 p-5 backdrop-blur">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#B8E4F8]">Georreferenciacion</p>
+              <h4 class="mt-2 text-lg font-semibold">Cobertura capturada</h4>
+            </div>
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/14 text-[#E1F5FE]">
+              <app-icono-svg nombre="mapa" [tamano]="20" />
+            </div>
+          </div>
+          <div class="mt-5 h-3 overflow-hidden rounded-full bg-white/12">
+            <div class="h-full rounded-full bg-[#E1F5FE]" [style.width.%]="porcentajeCobertura()"></div>
+          </div>
+          <div class="mt-4 flex items-center justify-between text-sm text-[#D2ECF8]">
+            <span>{{ clientesConGps() }} clientes con GPS</span>
+            <span>{{ clientesSinGps() }} pendientes</span>
+          </div>
+        </div>
+
+        <div class="rounded-[1.6rem] border border-white/10 bg-[#1D1F21]/42 p-5 backdrop-blur">
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#9adcf4]">Supervision diaria</p>
+          <div class="mt-4 space-y-4">
+            @for (item of agenda; track item.titulo) {
+              <div class="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/6 p-3">
+                <div class="mt-1 h-3 w-3 rounded-full" [class]="item.color"></div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium text-white">{{ item.titulo }}</p>
+                  <p class="mt-1 text-sm leading-6 text-[#D2ECF8]">{{ item.descripcion }}</p>
+                </div>
+                <span class="text-xs font-medium text-[#9adcf4]">{{ item.hora }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <app-tarjeta-kpi titulo="Clientes activos" [valor]="'' + clientes().length" descripcion="Base consolidada de internet y TV registrada" tendencia="base actual" icono="clientes" claseIcono="bg-[#E1F5FE] text-[#005F8D]" />
+    <app-tarjeta-kpi titulo="Instalaciones pendientes" [valor]="'' + instalacionesPendientes()" descripcion="Ordenes listas para asignacion o visita" tendencia="flujo tecnico" icono="instalaciones" claseEstado="bg-amber-100 text-amber-800" claseIcono="bg-amber-50 text-amber-700" />
+    <app-tarjeta-kpi titulo="Incidencias urgentes" [valor]="'' + (incidenciasPorPrioridad()[0]?.cantidad ?? 0)" descripcion="Atencion prioritaria en campo y soporte" tendencia="cola critica" icono="alerta" claseEstado="bg-rose-100 text-rose-700" claseIcono="bg-rose-50 text-rose-700" />
+    <app-tarjeta-kpi titulo="Ingresos del mes" [valor]="'S/ ' + ((resumen()?.instalaciones?.ingresos_estimados ?? 0) | number:'1.0-0')" descripcion="Instalaciones cerradas y activadas" tendencia="facturacion" icono="moneda" claseEstado="bg-emerald-100 text-emerald-700" claseIcono="bg-emerald-50 text-emerald-700" />
+  </section>
+
+  <section class="grid gap-6 xl:grid-cols-[1.12fr_0.88fr]">
+    <article class="netcontrol-panel rounded-[1.7rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/80">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Graficos clave</p>
+          <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Qué conviene vigilar</h3>
+        </div>
+        <span class="netcontrol-dashboard-chip rounded-full bg-[#E1F5FE] px-3 py-1 text-xs font-semibold text-[#003B5C]">Panel ejecutivo</span>
+      </div>
+
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
+        <div class="netcontrol-soft-panel rounded-[1.4rem] border border-[#E1F5FE] bg-gradient-to-br from-[#F9FDFF] to-[#F3FAFD] p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-[#1D1F21]">Instalaciones por estado</p>
+              <p class="mt-1 text-sm leading-6 text-slate-500">Mide el cuello de botella entre venta, programación y cierre.</p>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E1F5FE] text-[#005F8D]">
+              <app-icono-svg nombre="instalaciones" [tamano]="18" />
+            </div>
+          </div>
+          <div class="mt-5 space-y-4">
+            @for (item of instalacionesPorEstado(); track item.estado) {
+              <div>
+                <div class="mb-2 flex items-center justify-between text-sm">
+                  <span class="font-medium text-slate-600">{{ item.estado }}</span>
+                  <span class="rounded-full bg-white px-2 py-1 text-xs font-semibold text-[#1D1F21] shadow-sm">{{ item.cantidad }}</span>
+                </div>
+                <div class="h-2.5 rounded-full bg-slate-200/80">
+                  <div class="h-2.5 rounded-full" [class]="item.clase" [style.width.%]="item.porcentaje"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="netcontrol-soft-panel rounded-[1.4rem] border border-[#E1F5FE] bg-gradient-to-br from-white to-[#F7FBFD] p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-[#1D1F21]">Incidencias por prioridad</p>
+              <p class="mt-1 text-sm leading-6 text-slate-500">Te ayuda a decidir si reforzar cuadrilla o mantenimiento preventivo.</p>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <app-icono-svg nombre="incidencias" [tamano]="18" />
+            </div>
+          </div>
+          <div class="mt-5 space-y-4">
+            @for (item of incidenciasPorPrioridad(); track item.prioridad) {
+              <div class="grid grid-cols-[86px_1fr_48px] items-center gap-3 text-sm">
+                <span class="font-medium text-slate-600">{{ item.prioridad }}</span>
+                <div class="h-2.5 rounded-full bg-slate-200/80">
+                  <div class="h-2.5 rounded-full bg-gradient-to-r from-[#003B5C] via-[#005F8D] to-[#69c4ec]" [style.width.%]="item.ancho"></div>
+                </div>
+                <span class="text-right font-semibold text-[#1D1F21]">{{ item.cantidad }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="netcontrol-soft-panel rounded-[1.4rem] border border-[#E1F5FE] bg-gradient-to-br from-[#F8FCFE] to-white p-5 md:col-span-2">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-[#1D1F21]">Tendencia de ingresos instalados</p>
+              <p class="mt-1 text-sm leading-6 text-slate-500">Te muestra si la captación se está convirtiendo en caja real por mes.</p>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E1F5FE] text-[#005F8D]">
+              <app-icono-svg nombre="moneda" [tamano]="18" />
+            </div>
+          </div>
+          <div class="mt-6 flex items-end gap-3 md:gap-4">
+            @for (item of ingresosMensuales(); track item.mes) {
+              <div class="flex flex-1 flex-col items-center gap-2">
+                <span class="text-[11px] font-semibold text-slate-400">{{ item.monto }}</span>
+                <div class="flex h-36 w-full items-end rounded-[1rem] bg-slate-100/90 px-1.5 py-1.5">
+                  <div class="w-full rounded-[0.85rem] bg-gradient-to-t from-[#003B5C] via-[#005F8D] to-[#7cd0f0]" [style.height.%]="item.valor"></div>
+                </div>
+                <span class="text-xs font-medium text-slate-500">{{ item.mes }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="netcontrol-panel rounded-[1.7rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/80">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Agenda operativa</p>
+          <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Trabajo del dia</h3>
+        </div>
+        <span class="netcontrol-dashboard-chip rounded-full bg-[#E1F5FE] px-3 py-1 text-xs font-semibold text-[#003B5C]">Actualizado hace 5 min</span>
+      </div>
+
+      <div class="mt-6 space-y-4">
+        @for (item of agenda; track item.titulo) {
+          <div class="netcontrol-agenda-card flex items-start gap-4 rounded-[1.3rem] border border-[#E1F5FE] bg-gradient-to-r from-white to-[#F8FCFE] p-4">
+            <div class="mt-1 h-3 w-3 rounded-full" [class]="item.color"></div>
+            <div class="flex-1">
+              <p class="font-medium text-[#1D1F21]">{{ item.titulo }}</p>
+              <p class="mt-1 text-sm leading-6 text-slate-500">{{ item.descripcion }}</p>
+            </div>
+            <span class="text-sm font-semibold text-[#005F8D]">{{ item.hora }}</span>
+          </div>
+        }
+      </div>
+    </article>
+  </section>
+
+  <section class="netcontrol-panel rounded-[1.7rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/80">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Rendimiento por tecnico</p>
+        <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Productividad de cuadrillas</h3>
+      </div>
+      <span class="netcontrol-dashboard-chip rounded-full bg-[#E1F5FE] px-3 py-1 text-xs font-semibold text-[#003B5C]">Grafico clave para supervisar operaciones</span>
+    </div>
+
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      @for (item of tecnicos(); track item.nombre) {
+        <div class="netcontrol-soft-panel rounded-[1.35rem] border border-[#E1F5FE] bg-gradient-to-br from-white to-[#F7FCFE] p-4">
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-[#1D1F21]">{{ item.nombre }}</span>
+            <span class="text-sm font-semibold text-[#005F8D]">{{ item.valor }}%</span>
+          </div>
+          <div class="mt-4 h-2.5 rounded-full bg-slate-200/80">
+            <div class="h-2.5 rounded-full bg-gradient-to-r from-[#003B5C] via-[#005F8D] to-[#7cd0f0]" [style.width.%]="item.valor"></div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</div>

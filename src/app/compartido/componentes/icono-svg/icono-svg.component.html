@@ -1,0 +1,169 @@
+<svg
+  class="shrink-0"
+  [attr.width]="tamano()"
+  [attr.height]="tamano()"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.9"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <ng-container [ngSwitch]="nombre()">
+    <g *ngSwitchCase="'dashboard'">
+      <path d="M3 13h8V3H3z" />
+      <path d="M13 21h8v-6h-8z" />
+      <path d="M13 3h8v8h-8z" />
+      <path d="M3 21h8v-4H3z" />
+    </g>
+    <g *ngSwitchCase="'menu'">
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </g>
+    <g *ngSwitchCase="'clientes'">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+      <circle cx="9.5" cy="7" r="4" />
+      <path d="M20 8v6" />
+      <path d="M23 11h-6" />
+    </g>
+    <g *ngSwitchCase="'instalaciones'">
+      <path d="M3 10 12 3l9 7" />
+      <path d="M5 9v11h14V9" />
+      <path d="M9 20v-6h6v6" />
+    </g>
+    <g *ngSwitchCase="'incidencias'">
+      <path d="M10.3 3.3 1.8 17.5A2 2 0 0 0 3.6 20h16.8a2 2 0 0 0 1.8-2.5L13.7 3.3a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </g>
+    <g *ngSwitchCase="'mapa'">
+      <path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Z" />
+      <path d="M9 3v15" />
+      <path d="M15 6v15" />
+    </g>
+    <g *ngSwitchCase="'reportes'">
+      <path d="M4 19h16" />
+      <path d="M7 16V8" />
+      <path d="M12 16V4" />
+      <path d="M17 16v-6" />
+    </g>
+    <g *ngSwitchCase="'buscar'">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.35-4.35" />
+    </g>
+    <g *ngSwitchCase="'cerrar'">
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </g>
+    <g *ngSwitchCase="'gps'">
+      <path d="M12 2v4" />
+      <path d="M12 18v4" />
+      <path d="M4.93 4.93l2.83 2.83" />
+      <path d="M16.24 16.24l2.83 2.83" />
+      <path d="M2 12h4" />
+      <path d="M18 12h4" />
+      <path d="M4.93 19.07l2.83-2.83" />
+      <path d="M16.24 7.76l2.83-2.83" />
+      <circle cx="12" cy="12" r="3" />
+    </g>
+    <g *ngSwitchCase="'foto'">
+      <path d="M4 7h4l2-2h4l2 2h4v12H4z" />
+      <circle cx="12" cy="13" r="3" />
+    </g>
+    <g *ngSwitchCase="'firma'">
+      <path d="M3 17c3-1 4-6 7-6 2 0 2 2 4 2 3 0 4-4 7-4" />
+      <path d="M3 21h18" />
+    </g>
+    <g *ngSwitchCase="'agregar'">
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </g>
+    <g *ngSwitchCase="'puntos'">
+      <circle cx="12" cy="5" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="12" cy="19" r="1.5" />
+    </g>
+    <g *ngSwitchCase="'ojo'">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </g>
+    <g *ngSwitchCase="'editar'">
+      <path d="M12 20h9" />
+      <path d="m16.5 3.5 4 4L7 21H3v-4z" />
+    </g>
+    <g *ngSwitchCase="'eliminar'">
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="M19 6l-1 14H6L5 6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </g>
+    <g *ngSwitchCase="'check'">
+      <path d="m5 12 4 4L19 6" />
+    </g>
+    <g *ngSwitchCase="'alerta'">
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+      <path d="M10.3 3.3 1.8 17.5A2 2 0 0 0 3.6 20h16.8a2 2 0 0 0 1.8-2.5L13.7 3.3a2 2 0 0 0-3.4 0Z" />
+    </g>
+    <g *ngSwitchCase="'info'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 10v6" />
+      <path d="M12 7h.01" />
+    </g>
+    <g *ngSwitchCase="'usuario'">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </g>
+    <g *ngSwitchCase="'moneda'">
+      <path d="M12 2v20" />
+      <path d="M17 6.5c0-1.9-2.2-3.5-5-3.5s-5 1.6-5 3.5 2.2 3.5 5 3.5 5 1.6 5 3.5-2.2 3.5-5 3.5-5-1.6-5-3.5" />
+    </g>
+    <g *ngSwitchCase="'actividad'">
+      <path d="M3 12h4l2.5-5 4 10 2.5-5H21" />
+    </g>
+    <g *ngSwitchCase="'rayo'">
+      <path d="m13 2-7 10h5l-1 10 8-12h-5z" />
+    </g>
+    <g *ngSwitchCase="'reloj'">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6l4 2" />
+    </g>
+    <g *ngSwitchCase="'calendario'">
+      <path d="M7 2v4" />
+      <path d="M17 2v4" />
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18" />
+    </g>
+    <g *ngSwitchCase="'sol'">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2.5" />
+      <path d="M12 19.5V22" />
+      <path d="m4.93 4.93 1.77 1.77" />
+      <path d="m17.3 17.3 1.77 1.77" />
+      <path d="M2 12h2.5" />
+      <path d="M19.5 12H22" />
+      <path d="m4.93 19.07 1.77-1.77" />
+      <path d="m17.3 6.7 1.77-1.77" />
+    </g>
+    <g *ngSwitchCase="'luna'">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z" />
+    </g>
+    <g *ngSwitchCase="'github'">
+      <path d="M9 19c-4.5 1.5-4.5-2.5-6-3" />
+      <path d="M15 22v-3.9a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19.5 5.77 5.07 5.07 0 0 0 19.41 2S18.73 1.65 15 4.15a13.38 13.38 0 0 0-6 0C5.27 1.65 4.59 2 4.59 2A5.07 5.07 0 0 0 4.5 5.77 5.44 5.44 0 0 0 3.5 9.5c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 19.1V22" />
+    </g>
+    <g *ngSwitchCase="'portafolio'">
+      <path d="M3 7h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M1 12h22" />
+      <path d="M10 12v2" />
+      <path d="M14 12v2" />
+    </g>
+    <g *ngSwitchDefault>
+      <circle cx="12" cy="12" r="9" />
+    </g>
+  </ng-container>
+</svg>

@@ -1,0 +1,61 @@
+<div class="grid min-h-screen bg-slate-950 lg:grid-cols-[1.1fr_0.9fr]">
+  <section class="hidden border-r border-slate-800 p-10 text-slate-100 lg:flex lg:flex-col lg:justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-[0.24em] text-cyan-400">NetControl</p>
+      <h1 class="mt-5 max-w-xl text-5xl font-semibold leading-tight">
+        Opera instalaciones, clientes e incidencias desde una sola cabina.
+      </h1>
+      <p class="mt-5 max-w-lg text-base text-slate-400">
+        Disenado para registrar clientes en campo, ubicar cajas de toma y medir el rendimiento tecnico en tiempo real.
+      </p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+        <p class="text-sm text-slate-400">Clientes nuevos</p>
+        <p class="mt-2 text-3xl font-semibold">186</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+        <p class="text-sm text-slate-400">Incidencias activas</p>
+        <p class="mt-2 text-3xl font-semibold">24</p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
+        <p class="text-sm text-slate-400">Instalaciones hoy</p>
+        <p class="mt-2 text-3xl font-semibold">17</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="flex items-center justify-center p-6">
+    <form
+      class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl"
+      [formGroup]="formulario"
+      (ngSubmit)="ingresar()"
+    >
+      <p class="text-sm uppercase tracking-[0.2em] text-cyan-600">Acceso seguro</p>
+      <h2 class="mt-2 text-3xl font-semibold text-slate-950">Iniciar sesion</h2>
+      <p class="mt-2 text-sm text-slate-500">Usa el usuario administrador inicial o tu cuenta de tecnico.</p>
+
+      <div class="mt-8 space-y-5">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-700">Correo</span>
+          <input formControlName="email" type="email" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-cyan-500" placeholder="admin@netcontrol.com" />
+        </label>
+
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-700">Contrasena</span>
+          <input formControlName="password" type="password" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-cyan-500" placeholder="••••••••" />
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ error() }}</p>
+      }
+
+      <button type="submit" class="mt-8 w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+        Entrar al sistema
+      </button>
+    </form>
+  </section>
+</div>
+

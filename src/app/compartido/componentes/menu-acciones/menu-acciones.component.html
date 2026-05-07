@@ -1,0 +1,27 @@
+<button
+  type="button"
+  mat-icon-button
+  [matMenuTriggerFor]="menu"
+  [matMenuTriggerRestoreFocus]="false"
+  class="menu-acciones-trigger !h-10 !w-10 !rounded-2xl !border !border-slate-200 !bg-white/95 !text-slate-500 transition hover:!border-slate-300 hover:!bg-slate-50 hover:!text-slate-700"
+  [attr.aria-label]="etiqueta()"
+>
+  <app-icono-svg nombre="puntos" [tamano]="18" />
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before" yPosition="below" panelClass="menu-acciones-panel">
+  @for (opcion of opciones(); track opcion.id) {
+    <button
+      mat-menu-item
+      type="button"
+      class="menu-acciones-item !min-h-0 !rounded-xl !px-3 !py-2.5 text-sm"
+      [class.menu-acciones-peligro]="opcion.tono === 'peligro'"
+      (click)="elegir(opcion.id)"
+    >
+      <span class="menu-acciones-icono">
+        <app-icono-svg [nombre]="opcion.icono || 'puntos'" [tamano]="15" />
+      </span>
+      <span class="menu-acciones-texto">{{ opcion.etiqueta }}</span>
+    </button>
+  }
+</mat-menu>

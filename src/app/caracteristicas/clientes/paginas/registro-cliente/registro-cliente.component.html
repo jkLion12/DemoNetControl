@@ -1,0 +1,96 @@
+<div class="grid gap-6" [class.xl:grid-cols-[1.15fr_0.85fr]]="!enModal()">
+  <form class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-xl font-semibold text-slate-900">Registro administrativo de cliente</h3>
+        <p class="mt-1 text-sm text-slate-500">Datos personales y contacto para programar la instalacion posterior.</p>
+      </div>
+      <span class="rounded-full bg-cyan-50 px-3 py-1 text-xs font-medium text-cyan-700">Administrador</span>
+    </div>
+
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Nombres</span>
+        <input formControlName="nombres" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+        @if (formulario.controls.nombres.touched && formulario.controls.nombres.invalid) { <span class="mt-1 block text-xs text-rose-600">Campo obligatorio.</span> }
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Apellidos</span>
+        <input formControlName="apellidos" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+        @if (formulario.controls.apellidos.touched && formulario.controls.apellidos.invalid) { <span class="mt-1 block text-xs text-rose-600">Campo obligatorio.</span> }
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">DNI</span>
+        <input formControlName="dni" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+        @if (formulario.controls.dni.touched && formulario.controls.dni.invalid) { <span class="mt-1 block text-xs text-rose-600">Campo obligatorio.</span> }
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Telefono</span>
+        <input formControlName="telefono" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+        @if (formulario.controls.telefono.touched && formulario.controls.telefono.invalid) { <span class="mt-1 block text-xs text-rose-600">Ingresa un telefono de 9 digitos.</span> }
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Sexo</span>
+        <select formControlName="sexo" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+          <option value="">Sin especificar</option>
+          <option value="MASCULINO">Masculino</option>
+          <option value="FEMENINO">Femenino</option>
+          <option value="OTRO">Otro</option>
+        </select>
+      </label>
+      <label class="block md:col-span-2">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Direccion</span>
+        <input formControlName="direccion" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+        @if (formulario.controls.direccion.touched && formulario.controls.direccion.invalid) { <span class="mt-1 block text-xs text-rose-600">Campo obligatorio.</span> }
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Distrito</span>
+        <input formControlName="distrito" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Provincia</span>
+        <input formControlName="provincia" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Departamento</span>
+        <input formControlName="departamento" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+      </label>
+      <label class="block md:col-span-2">
+        <span class="mb-2 block text-sm font-medium text-slate-700">Referencia</span>
+        <textarea formControlName="referencia" rows="3" class="w-full rounded-xl border border-slate-300 px-4 py-3"></textarea>
+      </label>
+    </div>
+
+    <div class="mt-6 flex items-center justify-end gap-3">
+      @if (enModal()) {
+        <button type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700" (click)="cancelar.emit()">Cancelar</button>
+      }
+      <button type="submit" class="flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-semibold text-white">
+        <app-icono-svg nombre="agregar" [tamano]="16" />
+        Guardar cliente
+      </button>
+    </div>
+
+    @if (mensaje()) {
+      <p class="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ mensaje() }}</p>
+    }
+  </form>
+
+  <aside class="space-y-6" *ngIf="!enModal()">
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h4 class="text-lg font-semibold text-slate-900">Checklist de campo</h4>
+      <div class="mt-4 space-y-3">
+        @for (paso of checklist; track paso) {
+          <div class="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-700">{{ paso }}</div>
+        }
+      </div>
+    </section>
+
+    <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h4 class="text-lg font-semibold text-slate-900">Flujo posterior</h4>
+      <p class="mt-3 text-sm text-slate-500">
+        Las coordenadas, la foto del domicilio, la boleta y la foto del contrato se capturan luego desde la instalacion en campo.
+      </p>
+    </section>
+  </aside>
+</div>

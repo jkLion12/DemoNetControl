@@ -1,0 +1,86 @@
+<div class="pointer-events-none fixed inset-0 z-[90]">
+  <div class="pointer-events-none absolute right-4 top-4 flex w-full max-w-sm flex-col gap-3">
+    @for (toast of feedback.toasts(); track toast.id) {
+      <article
+        class="pointer-events-auto overflow-hidden rounded-2xl border bg-white shadow-2xl"
+        [class.border-emerald-200]="toast.tipo === 'success'"
+        [class.border-rose-200]="toast.tipo === 'error'"
+        [class.border-sky-200]="toast.tipo === 'info'"
+      >
+        <div
+          class="h-1.5"
+          [class.bg-emerald-500]="toast.tipo === 'success'"
+          [class.bg-rose-500]="toast.tipo === 'error'"
+          [class.bg-sky-500]="toast.tipo === 'info'"
+        ></div>
+        <div class="flex gap-3 p-4">
+          <div
+            class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl"
+            [class.bg-emerald-50]="toast.tipo === 'success'"
+            [class.bg-rose-50]="toast.tipo === 'error'"
+            [class.bg-sky-50]="toast.tipo === 'info'"
+            [class.text-emerald-700]="toast.tipo === 'success'"
+            [class.text-rose-700]="toast.tipo === 'error'"
+            [class.text-sky-700]="toast.tipo === 'info'"
+          >
+            <app-icono-svg [nombre]="toast.tipo === 'success' ? 'check' : toast.tipo === 'error' ? 'alerta' : 'info'" [tamano]="18" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <h5 class="text-sm font-semibold text-slate-900">{{ toast.titulo }}</h5>
+            <p class="mt-1 text-sm text-slate-600">{{ toast.descripcion }}</p>
+          </div>
+          <button
+            type="button"
+            class="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
+            (click)="feedback.cerrarToast(toast.id)"
+          >
+            <app-icono-svg nombre="cerrar" [tamano]="16" />
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (feedback.confirmacion(); as confirmacion) {
+    <div class="pointer-events-auto absolute inset-0 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div class="flex items-start gap-4">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+            [class.bg-rose-50]="confirmacion.peligroso"
+            [class.text-rose-700]="confirmacion.peligroso"
+            [class.bg-sky-50]="!confirmacion.peligroso"
+            [class.text-sky-700]="!confirmacion.peligroso"
+          >
+            <app-icono-svg [nombre]="confirmacion.peligroso ? 'alerta' : 'info'" [tamano]="22" />
+          </div>
+          <div class="flex-1">
+            <h4 class="text-xl font-semibold text-slate-900">{{ confirmacion.titulo }}</h4>
+            <p class="mt-2 text-sm leading-6 text-slate-600">{{ confirmacion.descripcion }}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            type="button"
+            class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            (click)="feedback.responderConfirmacion(false)"
+          >
+            {{ confirmacion.etiquetaCancelar }}
+          </button>
+          <button
+            type="button"
+            class="rounded-xl px-4 py-3 text-sm font-semibold text-white transition"
+            [class.bg-rose-600]="confirmacion.peligroso"
+            [class.hover:bg-rose-700]="confirmacion.peligroso"
+            [class.bg-slate-900]="!confirmacion.peligroso"
+            [class.hover:bg-slate-800]="!confirmacion.peligroso"
+            (click)="feedback.responderConfirmacion(true)"
+          >
+            {{ confirmacion.etiquetaConfirmar }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

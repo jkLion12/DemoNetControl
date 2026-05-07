@@ -1,0 +1,42 @@
+<header class="sticky top-0 z-30 border-b border-[var(--surface-border)] bg-[var(--surface-header)] px-4 py-4 backdrop-blur md:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex min-w-0 items-center gap-3">
+      <button
+        type="button"
+        class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--text-strong)] transition hover:bg-[var(--surface-card-hover)] lg:hidden"
+        (click)="alternarMenu.emit()"
+      >
+        <app-icono-svg nombre="menu" [tamano]="20" />
+      </button>
+      <div class="min-w-0">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--accent)]">Centro de control</p>
+        <h2 class="mt-1 truncate text-xl font-semibold text-[var(--text-strong)] md:text-2xl">{{ titulo() }}</h2>
+      </div>
+    </div>
+
+    <div class="flex w-full flex-wrap items-center justify-end gap-3 md:w-auto">
+      <button
+        type="button"
+        class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--text-strong)] shadow-sm transition hover:bg-[var(--surface-card-hover)]"
+        (click)="alternarTema.emit()"
+        [attr.aria-label]="temaOscuro() ? 'Activar modo claro' : 'Activar modo oscuro'"
+      >
+        <app-icono-svg [nombre]="temaOscuro() ? 'sol' : 'luna'" [tamano]="18" />
+      </button>
+      <div class="flex min-w-0 items-center gap-2 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--accent)] shadow-sm">
+        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--surface-soft)] text-[var(--text-strong)]">
+          <app-icono-svg nombre="gps" [tamano]="16" />
+        </span>
+        <span class="truncate font-medium">{{ ubicacionActual() }}</span>
+      </div>
+      <button
+        type="button"
+        class="flex items-center gap-2 rounded-2xl bg-[var(--accent-strong)] px-4 py-2.5 text-sm font-medium text-white shadow-[0_14px_32px_rgba(0,59,92,0.18)] transition hover:bg-[var(--accent)]"
+        (click)="cerrarSesion.emit()"
+      >
+        <app-icono-svg nombre="cerrar" [tamano]="16" />
+        Cerrar sesion
+      </button>
+    </div>
+  </div>
+</header>

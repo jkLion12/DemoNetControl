@@ -1,0 +1,133 @@
+<div class="space-y-6">
+  <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Cobertura y red</p>
+        <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Mapa operativo</h3>
+        <p class="mt-2 text-sm leading-6 text-slate-500">Visualiza clientes, cajas de toma y ubicación técnica sobre el terreno con referencia operativa en Abancay.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="resumenAbierto.update((valor) => !valor)">
+          {{ resumenAbierto() ? 'Ocultar resumen' : 'Ver resumen' }}
+        </button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="abrirGoogleMaps()">
+          Ver en Google Maps
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (resumenAbierto()) {
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <app-tarjeta-kpi titulo="Clientes con GPS" [valor]="'' + resumen().clientesConGps" descripcion="Listos para inspeccion y cobertura" tendencia="cobertura" icono="gps" />
+      <app-tarjeta-kpi titulo="Clientes sin GPS" [valor]="'' + resumen().clientesSinGps" descripcion="Pendientes de georreferenciar" tendencia="pendientes" icono="alerta" claseEstado="bg-amber-100 text-amber-800" claseIcono="bg-amber-50 text-amber-700" />
+      <app-tarjeta-kpi titulo="Cajas operativas" [valor]="'' + resumen().cajasOperativas" descripcion="Puntos activos disponibles en red" tendencia="red lista" icono="mapa" />
+      <app-tarjeta-kpi titulo="Mantenimiento" [valor]="'' + resumen().cajasMantenimiento" descripcion="Cajas en revision de campo" tendencia="revision" icono="actividad" claseEstado="bg-rose-100 text-rose-700" claseIcono="bg-rose-50 text-rose-700" />
+    </section>
+  }
+
+  <div class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
+    <section class="relative z-0 isolate overflow-hidden rounded-[1.8rem] border border-white/80 bg-white/92 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+      <div id="mapa-operativo" class="h-[520px] w-full"></div>
+    </section>
+
+    <aside class="space-y-6">
+      <section class="rounded-[1.6rem] border border-white/80 bg-white/92 p-6 shadow-[0_18px_40px_rgba(0,59,92,0.07)]">
+        <h4 class="text-lg font-semibold text-slate-900">Capas</h4>
+        <div class="mt-4 space-y-3 text-sm text-slate-600">
+          <div class="flex items-center gap-3"><span class="h-3 w-3 rounded-full bg-cyan-500"></span> Clientes</div>
+          <div class="flex items-center gap-3"><span class="h-3 w-3 rounded-full bg-emerald-500"></span> Cajas operativas</div>
+          <div class="flex items-center gap-3"><span class="h-3 w-3 rounded-full bg-slate-900"></span> Ubicacion tecnico</div>
+        </div>
+      </section>
+
+      <section class="rounded-[1.6rem] border border-white/80 bg-white/92 p-6 shadow-[0_18px_40px_rgba(0,59,92,0.07)]">
+        <h4 class="text-lg font-semibold text-slate-900">Acciones rapidas</h4>
+        <div class="mt-4 space-y-3">
+          <button
+            type="button"
+            class="flex w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-medium transition"
+            [class.border]="true"
+            [class.border-cyan-200]="registrandoCaja()"
+            [class.bg-cyan-50]="registrandoCaja()"
+            [class.text-cyan-700]="registrandoCaja()"
+            [class.border-slate-300]="!registrandoCaja()"
+            [class.text-slate-700]="!registrandoCaja()"
+            (click)="activarRegistroCaja()"
+          >
+            <app-icono-svg nombre="agregar" [tamano]="16" />
+            Registrar caja desde el mapa
+          </button>
+        </div>
+      </section>
+
+      <section class="rounded-[1.6rem] border border-white/80 bg-white/92 p-6 shadow-[0_18px_40px_rgba(0,59,92,0.07)]">
+        <h4 class="text-lg font-semibold text-slate-900">Ubicacion del tecnico</h4>
+        <div class="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
+          @if (ubicacionTecnico(); as punto) {
+            <p class="font-medium text-slate-900">Coordenadas activas</p>
+            <p class="mt-2">{{ punto.latitud.toFixed(6) }}, {{ punto.longitud.toFixed(6) }}</p>
+          } @else {
+            <p>Ubicacion aun no disponible.</p>
+          }
+        </div>
+      </section>
+
+      @if (registrandoCaja()) {
+        <section class="rounded-[1.6rem] border border-[#BFE5F6] bg-white/95 p-6 shadow-[0_18px_40px_rgba(0,59,92,0.07)]">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h4 class="text-lg font-semibold text-slate-900">Nueva caja de toma</h4>
+              <p class="mt-1 text-sm text-slate-500">Haz clic en el mapa, arrastra el punto y luego completa los datos.</p>
+            </div>
+            <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cancelarRegistroCaja()">
+              <app-icono-svg nombre="cerrar" [tamano]="16" />
+            </button>
+          </div>
+
+          <form class="mt-5 space-y-4" [formGroup]="formularioCaja" (ngSubmit)="guardarCaja()">
+            <div class="grid gap-4 md:grid-cols-2">
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-700">Codigo</span>
+                <input formControlName="codigo" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-700">Nombre</span>
+                <input formControlName="nombre" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+              </label>
+            </div>
+
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Descripcion</span>
+              <textarea formControlName="descripcion" rows="3" class="w-full rounded-xl border border-slate-300 px-4 py-3"></textarea>
+            </label>
+
+            <div class="grid gap-4 md:grid-cols-3">
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-700">Latitud</span>
+                <input formControlName="latitud" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-700">Longitud</span>
+                <input formControlName="longitud" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-medium text-slate-700">Estado</span>
+                <select formControlName="estado" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+                  <option value="OPERATIVA">Operativa</option>
+                  <option value="MANTENIMIENTO">Mantenimiento</option>
+                  <option value="INACTIVA">Inactiva</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="flex justify-end gap-3">
+              <button type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700" (click)="cancelarRegistroCaja()">Cancelar</button>
+              <button type="submit" class="rounded-xl bg-cyan-600 px-4 py-3 text-sm font-semibold text-white">Guardar caja</button>
+            </div>
+          </form>
+        </section>
+      }
+    </aside>
+  </div>
+</div>

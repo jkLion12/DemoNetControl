@@ -1,0 +1,323 @@
+<section class="space-y-6">
+  <div class="rounded-[1.8rem] border border-white/80 bg-white/92 p-6 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Operacion tecnica</p>
+      <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Instalaciones</h3>
+      <p class="mt-2 text-sm leading-6 text-slate-500">Seguimiento de altas, combos, visitas programadas y estados de cierre para cada orden operativa.</p>
+    </div>
+    <div class="flex w-full flex-col gap-3 md:max-w-5xl md:flex-row md:flex-wrap md:justify-end">
+      <label class="relative md:min-w-72">
+        <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#005F8D]"><app-icono-svg nombre="buscar" [tamano]="16" /></span>
+        <input [(ngModel)]="filtro" (ngModelChange)="actualizarBusqueda()" placeholder="Buscar instalacion..." class="w-full rounded-2xl border border-[#D4E9F3] bg-[#F8FCFE] py-3 pl-11 pr-4 text-sm shadow-sm outline-none transition focus:border-[#005F8D] focus:bg-white" />
+      </label>
+      <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="abrirFiltro()">Filtros</button>
+      <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="resumenAbierto.update((valor) => !valor)">{{ resumenAbierto() ? 'Ocultar resumen' : 'Ver resumen' }}</button>
+      <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="exportarPdf()">Exportar PDF</button>
+      <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="exportarExcel()">Exportar Excel</button>
+      <button type="button" class="flex items-center gap-2 rounded-2xl bg-[#003B5C] px-4 py-3 text-sm font-semibold text-white shadow-[0_14px_28px_rgba(0,59,92,0.18)] transition hover:bg-[#005F8D]" (click)="abrirModal()">
+        <app-icono-svg nombre="agregar" [tamano]="16" />
+        Nueva instalacion
+      </button>
+    </div>
+  </div>
+  </div>
+
+  @if (resumenAbierto()) {
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <app-tarjeta-kpi titulo="Instaladas" [valor]="'' + resumen().instalados" [descripcion]="resumen().porcentajeInstalado + '% del total actual'" tendencia="cerradas" icono="check" claseEstado="bg-emerald-100 text-emerald-700" claseIcono="bg-emerald-50 text-emerald-700" />
+      <app-tarjeta-kpi titulo="Pendientes" [valor]="'' + resumen().pendientes" [descripcion]="resumen().porcentajePendiente + '% aun en agenda'" tendencia="agenda" icono="reloj" claseEstado="bg-amber-100 text-amber-800" claseIcono="bg-amber-50 text-amber-700" />
+      <app-tarjeta-kpi titulo="Canceladas" [valor]="'' + resumen().cancelados" [descripcion]="resumen().porcentajeCancelado + '% del flujo filtrado'" tendencia="riesgo" icono="cerrar" claseEstado="bg-rose-100 text-rose-700" claseIcono="bg-rose-50 text-rose-700" />
+      <app-tarjeta-kpi titulo="Total filtrado" [valor]="'' + resumen().total" descripcion="Ordenes visibles con filtros aplicados" tendencia="control" icono="instalaciones" />
+    </div>
+  }
+
+  <div class="netcontrol-list-panel overflow-x-auto rounded-[1.8rem] border border-white/80 bg-white/92 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+    <table class="netcontrol-list-table min-w-full text-left text-sm">
+      <thead class="bg-[#F7FCFF] text-slate-600">
+        <tr>
+          <th class="px-4 py-3 font-medium">Cliente</th>
+          <th class="px-4 py-3 font-medium">Servicio</th>
+          <th class="px-4 py-3 font-medium">Plan</th>
+          <th class="px-4 py-3 font-medium">Monto</th>
+          <th class="px-4 py-3 font-medium">Estado</th>
+          <th class="px-4 py-3 font-medium">Fecha</th>
+          <th class="px-4 py-3 font-medium">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (instalacion of instalacionesFiltradas(); track instalacion.id) {
+          <tr class="border-t border-[#EEF6FA]">
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-900">{{ instalacion.cliente.nombres }} {{ instalacion.cliente.apellidos }}</div>
+              <div class="mt-1 text-xs text-slate-500">{{ instalacion.cliente.telefono || 'Sin telefono' }} | {{ instalacion.cliente.direccion || 'Sin direccion' }}</div>
+              <div class="mt-1 flex flex-wrap gap-2 text-xs">
+                <span class="text-slate-500">{{ instalacion.tecnico ? instalacion.tecnico.nombres + ' ' + instalacion.tecnico.apellidos : 'Sin tecnico asignado' }}</span>
+                @if (instalacionAsignadaAMi(instalacion)) {
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">Asignada a ti</span>
+                }
+              </div>
+            </td>
+            <td class="px-4 py-3 text-slate-600">{{ instalacion.tipoServicio }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ instalacion.planNombre || 'Plan libre' }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ +instalacion.precio | currency: 'PEN':'symbol':'1.2-2' }}</td>
+            <td class="px-4 py-3">
+              <span class="rounded-full px-2.5 py-1 text-xs font-medium" [ngClass]="claseEstado(instalacion.estado)">{{ instalacion.estado }}</span>
+            </td>
+            <td class="px-4 py-3 text-slate-600">{{ (instalacion.fechaInstalacion || instalacion.fechaProgramada) | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td class="px-4 py-3 text-right"><app-menu-acciones [opciones]="accionesFila" (seleccionado)="ejecutarAccion($event, instalacion)" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (modalAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Operacion comercial</p>
+          <h4 class="mt-1 text-2xl font-semibold text-slate-900">Nueva instalacion</h4>
+        </div>
+        <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cerrarModal()">
+          <app-icono-svg nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
+
+      <form class="flex min-h-0 flex-1 flex-col" [formGroup]="formulario" (ngSubmit)="guardar()">
+        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        <div class="grid gap-4 md:grid-cols-2">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Cliente</span>
+            <app-selector-buscable
+              [opciones]="opcionesClientes()"
+              [valor]="formulario.controls.clienteId.value"
+              placeholder="Buscar cliente por nombre, DNI o direccion"
+              etiquetaVacia="No se encontraron clientes"
+              (valorChange)="seleccionarCliente($event)"
+            />
+            @if (formulario.controls.clienteId.touched && formulario.controls.clienteId.invalid) { <span class="mt-1 block text-xs text-rose-600">Selecciona el cliente.</span> }
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Plan</span>
+            <app-selector-buscable
+              [opciones]="opcionesPlanes()"
+              [valor]="formulario.controls.planId.value"
+              placeholder="Buscar plan comercial"
+              etiquetaVacia="No se encontraron planes"
+              (valorChange)="seleccionarPlan($event)"
+            />
+            @if (obtenerPlanSeleccionado(); as planSeleccionado) {
+              <span class="mt-1 block text-xs text-slate-500">Precio referencial del plan: S/ {{ planSeleccionado.precio }}. El precio final se define manualmente.</span>
+            }
+          </label>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Tipo de servicio</span>
+            <select formControlName="tipoServicio" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+              <option value="INTERNET">Internet</option>
+              <option value="TV">TV</option>
+              <option value="COMBO">Combo</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Precio</span>
+            <input formControlName="precio" class="w-full rounded-xl border border-slate-300 px-4 py-3" placeholder="Ingresa el precio final acordado" />
+            @if (formulario.controls.precio.touched && formulario.controls.precio.invalid) { <span class="mt-1 block text-xs text-rose-600">Ingresa el precio.</span> }
+          </label>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-3">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Fecha programada</span>
+            <input formControlName="fechaProgramada" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Tecnico</span>
+            <app-selector-buscable
+              [opciones]="opcionesTecnicos()"
+              [valor]="formulario.controls.tecnicoId.value"
+              placeholder="Buscar tecnico disponible"
+              etiquetaVacia="No se encontraron tecnicos"
+              (valorChange)="seleccionarTecnico($event)"
+            />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Caja de toma</span>
+            <app-selector-buscable
+              [opciones]="opcionesCajas()"
+              [valor]="formulario.controls.cajaTomaId.value"
+              placeholder="Buscar caja por codigo o nombre"
+              etiquetaVacia="No se encontraron cajas"
+              (valorChange)="seleccionarCaja($event)"
+            />
+          </label>
+        </div>
+
+        <div class="rounded-2xl border border-[#D4E9F3] bg-[#F8FCFE] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-medium text-slate-900">Registro tecnico en domicilio</p>
+              <p class="mt-1 text-sm text-slate-500">Aqui el tecnico registra coordenadas y evidencia real de la visita.</p>
+            </div>
+            <button type="button" class="rounded-xl bg-[#003B5C] px-4 py-2 text-sm font-medium text-white" (click)="capturarGps()">Obtener GPS</button>
+          </div>
+
+          <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Latitud del domicilio</span>
+              <input formControlName="latitud" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Longitud del domicilio</span>
+              <input formControlName="longitud" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3" />
+            </label>
+          </div>
+
+          <div class="mt-4 grid gap-4 md:grid-cols-3">
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Foto del domicilio</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" (change)="seleccionarArchivo($event, 'domicilio')" />
+              @if (archivosSeleccionados().domicilio) {
+                <span class="mt-1 block text-xs text-slate-500">{{ archivosSeleccionados().domicilio?.name }}</span>
+              }
+              @if (vistasPrevias().domicilio; as vistaDomicilio) {
+                <div class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <img [src]="vistaDomicilio" alt="Vista previa domicilio" class="h-32 w-full object-cover" />
+                </div>
+              }
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Adjunto de contrato (opcional)</span>
+              <input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" (change)="seleccionarArchivo($event, 'contrato')" />
+              @if (archivosSeleccionados().contrato) {
+                <span class="mt-1 block text-xs text-slate-500">{{ archivosSeleccionados().contrato?.name }}</span>
+              }
+              @if (vistasPrevias().contrato && esImagen(vistasPrevias().contrato)) {
+                <div class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <img [src]="vistasPrevias().contrato!" alt="Vista previa contrato" class="h-32 w-full object-cover" />
+                </div>
+              } @else if (instalacionEditando()?.fotoContrato) {
+                <a [href]="instalacionEditando()?.fotoContrato" target="_blank" class="mt-3 flex rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-[#003B5C]">Ver adjunto actual</a>
+              }
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Foto de boleta</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" (change)="seleccionarArchivo($event, 'boleta')" />
+              @if (archivosSeleccionados().boleta) {
+                <span class="mt-1 block text-xs text-slate-500">{{ archivosSeleccionados().boleta?.name }}</span>
+              }
+              @if (vistasPrevias().boleta; as vistaBoleta) {
+                <div class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                  <img [src]="vistaBoleta" alt="Vista previa boleta" class="h-32 w-full object-cover" />
+                </div>
+              }
+            </label>
+          </div>
+        </div>
+
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-700">Observaciones</span>
+          <textarea formControlName="observaciones" rows="4" class="w-full rounded-xl border border-slate-300 px-4 py-3"></textarea>
+        </label>
+
+        @if (mensaje()) {
+          <p class="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ mensaje() }}</p>
+        }
+        </div>
+        <div class="flex justify-end gap-3 border-t border-slate-200 bg-white px-6 py-4">
+          <button type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-semibold text-white">
+            <app-icono-svg nombre="agregar" [tamano]="16" />
+            Guardar instalacion
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (filtroModalAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Busqueda avanzada</p>
+          <h4 class="mt-1 text-2xl font-semibold text-slate-900">Filtros de instalaciones</h4>
+        </div>
+        <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cerrarFiltro()">
+          <app-icono-svg nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
+      <form class="space-y-4" [formGroup]="formularioFiltro">
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-700">Estado</span>
+          <select formControlName="estado" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+            <option value="">Todos</option>
+            <option value="INSTALADO">Instalado</option>
+            <option value="PENDIENTE">Sin instalar</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select>
+        </label>
+        <div class="grid gap-4 md:grid-cols-2">
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Fecha desde</span>
+            <input type="date" formControlName="fechaDesde" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+          </label>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Fecha hasta</span>
+            <input type="date" formControlName="fechaHasta" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+          </label>
+        </div>
+        <div class="flex justify-end gap-3">
+          <button type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700" (click)="limpiarFiltro()">Limpiar</button>
+          <button type="button" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white" (click)="cerrarFiltro()">Aplicar filtros</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (detalleAbierto(); as instalacion) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div class="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Detalle operativo</p>
+          <h4 class="mt-2 text-2xl font-semibold text-slate-900">{{ instalacion.cliente.nombres }} {{ instalacion.cliente.apellidos }}</h4>
+        </div>
+        <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cerrarDetalle()"><app-icono-svg nombre="cerrar" [tamano]="18" /></button>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <section class="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700"><p><strong>Servicio:</strong> {{ instalacion.tipoServicio }}</p><p class="mt-2"><strong>Plan:</strong> {{ instalacion.planNombre || 'Plan libre' }}</p><p class="mt-2"><strong>Estado:</strong> {{ instalacion.estado }}</p><p class="mt-2"><strong>GPS:</strong> {{ instalacion.latitud || 'Sin latitud' }}, {{ instalacion.longitud || 'Sin longitud' }}</p><p class="mt-2"><strong>Direccion:</strong> {{ instalacion.cliente.direccion || 'Sin direccion' }}</p><p class="mt-2"><strong>Telefono:</strong> {{ instalacion.cliente.telefono || 'Sin telefono' }}</p></section>
+        <section class="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700"><p><strong>Tecnico:</strong> {{ instalacion.tecnico ? instalacion.tecnico.nombres + ' ' + instalacion.tecnico.apellidos : 'Sin asignar' }}</p><p class="mt-2"><strong>Fecha:</strong> {{ (instalacion.fechaInstalacion || instalacion.fechaProgramada) | date: 'dd/MM/yyyy HH:mm' }}</p><p class="mt-2"><strong>Precio:</strong> {{ +instalacion.precio | currency: 'PEN':'symbol':'1.2-2' }}</p></section>
+      </div>
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        @if (instalacion.evidenciaFoto) {
+          <div class="overflow-hidden rounded-2xl border border-[#D4E9F3] bg-[#F8FCFE]">
+            <img [src]="instalacion.evidenciaFoto" alt="Foto domicilio" class="h-36 w-full object-cover" />
+            <a [href]="instalacion.evidenciaFoto" target="_blank" class="flex px-4 py-3 text-sm font-medium text-[#003B5C]">Ver foto domicilio</a>
+          </div>
+        }
+        @if (instalacion.fotoContrato) {
+          <div class="overflow-hidden rounded-2xl border border-[#D4E9F3] bg-[#F8FCFE]">
+            @if (esImagen(instalacion.fotoContrato)) {
+              <img [src]="instalacion.fotoContrato" alt="Foto contrato" class="h-36 w-full object-cover" />
+            }
+            <a [href]="instalacion.fotoContrato" target="_blank" class="flex px-4 py-3 text-sm font-medium text-[#003B5C]">Ver adjunto contrato</a>
+          </div>
+        }
+        @if (instalacion.fotoBoleta) {
+          <div class="overflow-hidden rounded-2xl border border-[#D4E9F3] bg-[#F8FCFE]">
+            <img [src]="instalacion.fotoBoleta" alt="Foto boleta" class="h-36 w-full object-cover" />
+            <a [href]="instalacion.fotoBoleta" target="_blank" class="flex px-4 py-3 text-sm font-medium text-[#003B5C]">Ver foto boleta</a>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

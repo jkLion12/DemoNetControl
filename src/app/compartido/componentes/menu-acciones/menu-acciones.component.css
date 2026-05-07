@@ -1,0 +1,35 @@
+:host {
+  display: inline-flex;
+}
+
+:host ::ng-deep .menu-acciones-trigger {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 0 !important;
+}
+
+:host ::ng-deep .menu-acciones-trigger .mdc-icon-button__ripple,
+:host ::ng-deep .menu-acciones-trigger .mat-mdc-button-persistent-ripple,
+:host ::ng-deep .menu-acciones-trigger .mat-focus-indicator,
+:host ::ng-deep .menu-acciones-trigger .mat-mdc-button-touch-target {
+  border-radius: 1rem;
+}
+
+:host ::ng-deep .menu-acciones-trigger .mat-mdc-button-persistent-ripple {
+  opacity: 0;
+}
+
+:host ::ng-deep .menu-acciones-trigger .mdc-icon-button__touch {
+  height: 40px;
+  width: 40px;
+}
+
+:host ::ng-deep .menu-acciones-trigger .mat-mdc-button-touch-target,
+:host ::ng-deep .menu-acciones-trigger .mat-icon,
+:host ::ng-deep .menu-acciones-trigger .mdc-button__label {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+}

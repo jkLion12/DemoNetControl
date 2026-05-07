@@ -1,0 +1,211 @@
+<div class="space-y-6">
+  <section class="rounded-[1.8rem] border border-white/80 bg-white/92 p-5 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70 md:p-6">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#005F8D]">Padron comercial</p>
+        <h3 class="mt-2 text-2xl font-semibold tracking-tight text-[#1D1F21]">Clientes registrados</h3>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Busca por DNI, nombre o dirección y filtra con rapidez la base comercial que llega desde campo.</p>
+      </div>
+      <div class="flex w-full flex-col gap-3 xl:max-w-5xl xl:flex-row xl:flex-wrap xl:justify-end">
+        <label class="relative flex-1 xl:min-w-72">
+          <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#005F8D]">
+            <app-icono-svg nombre="buscar" [tamano]="16" />
+          </span>
+          <input [(ngModel)]="filtro" (ngModelChange)="actualizarBusqueda()" placeholder="Buscar cliente..." class="w-full rounded-2xl border border-[#D4E9F3] bg-[#F8FCFE] py-3 pl-11 pr-4 text-sm shadow-sm outline-none transition focus:border-[#005F8D] focus:bg-white" />
+        </label>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="abrirFiltro()">Filtros</button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="resumenAbierto.update((valor) => !valor)">{{ resumenAbierto() ? 'Ocultar resumen' : 'Ver resumen' }}</button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="exportarPdf()">Exportar PDF</button>
+        <button type="button" class="rounded-2xl border border-[#D4E9F3] bg-white px-4 py-3 text-sm font-medium text-[#003B5C] shadow-sm transition hover:bg-[#F8FCFE]" (click)="exportarExcel()">Exportar Excel</button>
+        <button type="button" class="flex items-center justify-center gap-2 rounded-2xl bg-[#003B5C] px-4 py-3 text-sm font-medium text-white shadow-[0_14px_28px_rgba(0,59,92,0.18)] transition hover:bg-[#005F8D]" (click)="abrirModal()">
+          <app-icono-svg nombre="agregar" [tamano]="16" />
+          Nuevo cliente
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (resumenAbierto()) {
+    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <app-tarjeta-kpi titulo="Total" [valor]="'' + resumen().total" descripcion="Clientes visibles con filtros activos" tendencia="padron" icono="clientes" />
+      <app-tarjeta-kpi titulo="Masculino" [valor]="'' + resumen().masculinos" descripcion="Segmento masculino registrado" tendencia="sexo" icono="usuario" />
+      <app-tarjeta-kpi titulo="Femenino" [valor]="'' + resumen().femeninos" descripcion="Segmento femenino registrado" tendencia="sexo" icono="usuario" />
+      <app-tarjeta-kpi titulo="Otro" [valor]="'' + resumen().otros" descripcion="Categoria alternativa visible" tendencia="sexo" icono="usuario" />
+      <app-tarjeta-kpi titulo="Sin sexo" [valor]="'' + resumen().sinSexo" descripcion="Campos pendientes de completar" tendencia="pendiente" icono="alerta" claseEstado="bg-amber-100 text-amber-800" claseIcono="bg-amber-50 text-amber-700" />
+      <app-tarjeta-kpi titulo="Con visita tecnica" [valor]="'' + resumen().conGps" descripcion="Clientes con coordenadas registradas en instalación" tendencia="mapa" icono="gps" />
+    </section>
+  }
+
+  <section class="netcontrol-list-panel rounded-[1.8rem] border border-white/80 bg-white/92 shadow-[0_22px_60px_rgba(0,59,92,0.08)] ring-1 ring-[#E1F5FE]/70">
+    <div class="overflow-x-auto">
+      <table class="netcontrol-list-table min-w-full text-left text-sm">
+        <thead class="bg-[#F7FCFF] text-slate-600">
+          <tr>
+            <th class="px-4 py-3 font-medium">Cliente</th>
+            <th class="px-4 py-3 font-medium">DNI</th>
+            <th class="px-4 py-3 font-medium">Telefono</th>
+            <th class="px-4 py-3 font-medium">Direccion</th>
+            <th class="px-4 py-3 font-medium">Registro</th>
+            <th class="px-4 py-3 font-medium">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cliente of paginaActual(); track cliente.id) {
+            <tr class="border-t border-[#EEF6FA]">
+              <td class="px-4 py-3">
+                <div class="font-medium text-slate-900">{{ cliente.nombres }} {{ cliente.apellidos }}</div>
+                <div class="mt-1 text-xs text-slate-500">{{ cliente.sexo || 'Sin sexo especificado' }}</div>
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ cliente.dni }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ cliente.telefono }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ cliente.direccion }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ cliente.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="px-4 py-3 text-right">
+                <app-menu-acciones [opciones]="accionesFila" (seleccionado)="ejecutarAccion($event, cliente)" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-[#EEF6FA] px-4 py-3 text-sm text-slate-500">
+      <span>Pagina {{ pagina() }} de {{ totalPaginas() }}</span>
+      <div class="flex gap-2">
+        <button type="button" class="rounded-xl border border-[#D4E9F3] px-3 py-2 text-[#003B5C]" (click)="anterior()">Anterior</button>
+        <button type="button" class="rounded-xl border border-[#D4E9F3] px-3 py-2 text-[#003B5C]" (click)="siguiente()">Siguiente</button>
+      </div>
+    </div>
+  </section>
+
+  @if (modalAbierto()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+      <div class="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-slate-100 p-4 shadow-2xl md:p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Alta rapida</p>
+            <h4 class="mt-1 text-2xl font-semibold text-slate-900">Nuevo cliente</h4>
+          </div>
+          <button type="button" class="rounded-lg border border-slate-300 bg-white p-2 text-slate-600" (click)="cerrarModal()">
+            <app-icono-svg nombre="cerrar" [tamano]="18" />
+          </button>
+        </div>
+        <app-registro-cliente [enModal]="true" [clienteEditar]="clienteEditando()" (cancelar)="cerrarModal()" (guardado)="recargarYcerrar()" />
+      </div>
+    </div>
+  }
+
+  @if (filtroModalAbierto()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="mb-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Busqueda avanzada</p>
+            <h4 class="mt-1 text-2xl font-semibold text-slate-900">Filtros de clientes</h4>
+          </div>
+          <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cerrarFiltro()">
+            <app-icono-svg nombre="cerrar" [tamano]="18" />
+          </button>
+        </div>
+
+        <form class="space-y-4" [formGroup]="formularioFiltro">
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Fecha desde</span>
+              <input type="date" formControlName="fechaDesde" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+            </label>
+            <label class="block">
+              <span class="mb-2 block text-sm font-medium text-slate-700">Fecha hasta</span>
+              <input type="date" formControlName="fechaHasta" class="w-full rounded-xl border border-slate-300 px-4 py-3" />
+            </label>
+          </div>
+          <label class="block">
+            <span class="mb-2 block text-sm font-medium text-slate-700">Sexo</span>
+            <select formControlName="sexo" class="w-full rounded-xl border border-slate-300 px-4 py-3">
+              <option value="">Todos</option>
+              <option value="MASCULINO">Masculino</option>
+              <option value="FEMENINO">Femenino</option>
+              <option value="OTRO">Otro</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3">
+            <input type="checkbox" formControlName="soloConGps" class="h-4 w-4 rounded border-slate-300" />
+            <span class="text-sm text-slate-700">Mostrar solo clientes con coordenadas registradas en instalación</span>
+          </label>
+          <div class="flex justify-end gap-3">
+            <button type="button" class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700" (click)="limpiarFiltro()">Limpiar</button>
+            <button type="button" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white" (click)="cerrarFiltro()">Aplicar filtros</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (detalleAbierto(); as cliente) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div class="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-cyan-600">Ficha de cliente</p>
+            <h4 class="mt-2 text-2xl font-semibold text-slate-900">{{ cliente.nombres }} {{ cliente.apellidos }}</h4>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">DNI {{ cliente.dni }}</span>
+              <span class="rounded-full bg-cyan-50 px-3 py-1 text-xs font-medium text-cyan-700">Registro en campo</span>
+            </div>
+          </div>
+          <button type="button" class="rounded-lg border border-slate-300 p-2 text-slate-600" (click)="cerrarDetalle()">
+            <app-icono-svg nombre="cerrar" [tamano]="18" />
+          </button>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <section class="rounded-2xl bg-slate-50 p-4">
+            <p class="text-xs uppercase tracking-[0.18em] text-slate-500">Contacto</p>
+            <dl class="mt-3 space-y-3 text-sm text-slate-700">
+              <div>
+                <dt class="font-medium text-slate-900">Teléfono</dt>
+                <dd class="mt-1">{{ cliente.telefono }}</dd>
+              </div>
+              <div>
+                <dt class="font-medium text-slate-900">Dirección</dt>
+                <dd class="mt-1 leading-6">{{ cliente.direccion }}</dd>
+              </div>
+              <div>
+                <dt class="font-medium text-slate-900">Ubicación administrativa</dt>
+                <dd class="mt-1">{{ cliente.distrito || 'Sin distrito' }}, {{ cliente.provincia || 'Sin provincia' }}, {{ cliente.departamento || 'Sin departamento' }}</dd>
+              </div>
+              <div>
+                <dt class="font-medium text-slate-900">Referencia</dt>
+                <dd class="mt-1">{{ cliente.referencia || 'Sin referencia registrada' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="rounded-2xl bg-slate-50 p-4">
+            <p class="text-xs uppercase tracking-[0.18em] text-slate-500">Instalación técnica</p>
+            <dl class="mt-3 space-y-3 text-sm text-slate-700">
+              <div>
+                <dt class="font-medium text-slate-900">Coordenadas</dt>
+                <dd class="mt-1">
+                  @if (obtenerInstalacionConGps(cliente); as instalacionGps) {
+                    {{ instalacionGps.latitud }}, {{ instalacionGps.longitud }}
+                  } @else {
+                    Sin coordenadas registradas
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt class="font-medium text-slate-900">Visitas técnicas</dt>
+                <dd class="mt-1">{{ cliente.instalaciones?.length || 0 }} registro(s) asociados</dd>
+              </div>
+              <div>
+                <dt class="font-medium text-slate-900">Registro</dt>
+                <dd class="mt-1">{{ cliente.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  }
+</div>

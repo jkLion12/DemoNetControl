@@ -1,0 +1,61 @@
+<div class="min-h-screen bg-[var(--app-bg)] text-[var(--text-strong)] transition-colors duration-300">
+  @if (menuMovilAbierto()) {
+    <button
+      type="button"
+      class="fixed inset-0 z-30 bg-slate-950/55 backdrop-blur-[2px] lg:hidden"
+      (click)="cerrarMenu()"
+      aria-label="Cerrar menu"
+    ></button>
+  }
+
+  <app-barra-lateral
+    [rol]="rolActual()"
+    [nombreUsuario]="nombreUsuario()"
+    [correoUsuario]="correoUsuario()"
+    [abierto]="menuMovilAbierto()"
+    (navegar)="cerrarMenu()"
+  />
+
+  <div class="min-h-screen lg:pl-[18.5rem]">
+    <app-barra-superior
+      [titulo]="tituloActual()"
+      [ubicacionActual]="ubicacionActual"
+      [temaOscuro]="temaService.esOscuro()"
+      (alternarMenu)="alternarMenu()"
+      (alternarTema)="alternarTema()"
+      (cerrarSesion)="cerrarSesion()"
+    />
+    <main class="flex-1 p-4 md:p-6 lg:p-8">
+      <router-outlet />
+    </main>
+    <footer class="border-t border-[var(--surface-border)] bg-[var(--surface-header)] px-4 py-4 backdrop-blur md:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-sm font-semibold text-[var(--text-strong)]">{{ autorSistema }}</p>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">NetControl · Plataforma operativa ISP con seguimiento comercial, técnico y de soporte.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <a
+            [href]="githubUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--text-strong)] transition hover:bg-[var(--surface-card-hover)]"
+            aria-label="GitHub"
+          >
+            <app-icono-svg nombre="github" [tamano]="18" />
+          </a>
+          <a
+            [href]="portafolioUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--text-strong)] transition hover:bg-[var(--surface-card-hover)]"
+            aria-label="Portafolio"
+          >
+            <app-icono-svg nombre="portafolio" [tamano]="18" />
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+<app-centro-alertas />

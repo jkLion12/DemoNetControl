@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+
+.incidencia-card {
+  backdrop-filter: blur(12px);
+}
+
+.netcontrol-incidencia-card {
+  background:
+    radial-gradient(circle at top right, rgba(255, 184, 28, 0.1), rgba(255, 184, 28, 0) 22%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(251, 253, 255, 0.99) 100%);
+  box-shadow:
+    0 14px 30px rgba(0, 59, 92, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.netcontrol-incidencia-box {
+  border: 1px solid rgba(224, 234, 246, 0.92);
+  background: linear-gradient(180deg, rgba(247, 250, 254, 0.98), rgba(241, 246, 252, 0.98));
+}
+
+.netcontrol-incidencia-inline {
+  padding: 0.1rem 0 0.15rem;
+}
+
+.netcontrol-incidencia-estado {
+  border: 1px solid rgba(216, 228, 242, 0.96);
+  background: rgba(255, 255, 255, 0.94);
+  color: #475569;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+}
+
+.netcontrol-incidencia-menu {
+  border: 1px solid rgba(221, 231, 243, 0.94);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+:host-context(.dark) .netcontrol-incidencia-card {
+  background:
+    radial-gradient(circle at top right, rgba(255, 181, 46, 0.08), rgba(255, 181, 46, 0) 18%),
+    linear-gradient(180deg, rgba(10, 18, 31, 0.98) 0%, rgba(8, 16, 28, 0.99) 100%);
+  box-shadow:
+    0 20px 42px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:host-context(.dark) .netcontrol-incidencia-box {
+  border-color: rgba(62, 86, 113, 0.86);
+  background: linear-gradient(180deg, rgba(13, 24, 40, 0.98), rgba(11, 20, 34, 0.98));
+}
+
+:host-context(.dark) .netcontrol-incidencia-estado {
+  border-color: rgba(66, 92, 122, 0.86);
+  background: rgba(21, 33, 50, 0.96);
+  color: #d6e3f1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+:host-context(.dark) .netcontrol-incidencia-menu {
+  border-color: rgba(66, 92, 122, 0.86);
+  background: rgba(16, 28, 44, 0.96);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+:host-context(.dark) .netcontrol-incidencia-card h4,
+:host-context(.dark) .netcontrol-incidencia-card .text-slate-900 {
+  color: #eff6ff !important;
+}
+
+:host-context(.dark) .netcontrol-incidencia-card .text-slate-700 {
+  color: #d3dfec !important;
+}
+
+:host-context(.dark) .netcontrol-incidencia-card .text-slate-600,
+:host-context(.dark) .netcontrol-incidencia-card .text-slate-500,
+:host-context(.dark) .netcontrol-incidencia-card .text-slate-400 {
+  color: #8fa8c0 !important;
+}
+
+:host-context(.dark) .netcontrol-incidencia-card .border-slate-100\/80,
+:host-context(.dark) .netcontrol-incidencia-card .border-slate-100 {
+  border-color: rgba(54, 77, 103, 0.86) !important;
+}
+
+:host-context(.dark) .netcontrol-incidencia-card .bg-white,
+:host-context(.dark) .netcontrol-incidencia-card .bg-white\/95 {
+  background: transparent !important;
+}
